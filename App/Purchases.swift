@@ -39,6 +39,9 @@ final class Purchases {
     }
 
     func refresh() async {
+        #if DEBUG
+        if DemoData.isActive { isPro = true; return }
+        #endif
         var pro = false
         for await result in Transaction.currentEntitlements {
             if case let .verified(t) = result, t.revocationDate == nil { pro = true }

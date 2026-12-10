@@ -21,3 +21,34 @@ jobs:
           xcodebuild -project StayCount.xcodeproj -scheme StayCount \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build | tail -200
+      - name: Launch in simulator and capture screenshots
+        if: hashFiles('project.yml') != ''
+        run: |
+          set -eo pipefail
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | test("^iPhone [0-9]+ Pro Max$"))] | last | .udid')
+          echo "Simulator: $UDID"
+          xcodebuild -project StayCount.xcodeproj -scheme StayCount -destination "id=$UDID" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build -quiet
+          xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/StayCount.app
+          mkdir -p shots
+          shoot() {
+            name=$1; shift
+            xcrun simctl launch --terminate-running-process "$UDID" com.example.staycount "$@"
+            sleep 8
+            xcrun simctl spawn "$UDID" launchctl list | grep -q com.example.staycount || { echo "::error::App not running after launch ($name)"; exit 1; }
+            xcrun simctl io "$UDID" screenshot "shots/$name.png"
+          }
+          shoot 0-onboarding
+          shoot 1-status -demo -onboarded YES -tab 0
+          shoot 2-trips -demo -onboarded YES -tab 1
+          shoot 3-planner -demo -onboarded YES -tab 2
+          shoot 4-settings -demo -onboarded YES -tab 3
+          shoot 5-paywall -onboarded YES -paywall YES -tab 0
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('shots/*.png') != ''
+        with:
+          name: screenshots
+          path: shots
