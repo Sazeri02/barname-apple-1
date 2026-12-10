@@ -33,7 +33,13 @@ docs/       GitHub Pages site: free web Schengen calculator, privacy policy, sup
 project.yml XcodeGen spec (the .xcodeproj is generated, not committed)
 ```
 
-CI (`.github/workflows/ios.yml`) runs the StayCore tests and builds the app and widget on a macOS runner on every push.
+On every push, CI (`.github/workflows/ios.yml`) runs on a macOS runner and:
+
+- runs the StayCore tests;
+- builds the app and widget;
+- launches the app in an iPhone Pro Max simulator, checks that each screen stays running, and saves screenshots. Download them as the **screenshots** artifact on the Actions run page.
+
+Debug builds have a demo mode for App Store screenshots. Pass the launch arguments `-demo -onboarded YES -tab 0` (0–3 picks the tab) in Xcode → Scheme → Run → Arguments.
 
 ## Build and run (Mac)
 
