@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schengen Calculator 90/180 — Free Days-Left Checker | StayCount</title>
+<meta name="description" content="Free Schengen 90/180 calculator. Add your trips and instantly see days used, days left, and the longest stay you can plan. Plus an iPhone app that tracks it automatically.">
+<link rel="icon" href="icon.png">
+<meta property="og:title" content="Schengen 90/180 Calculator">
+<meta property="og:description" content="See how many Schengen days you have left in seconds.">
+<meta property="og:image" content="icon.png">
+<!-- After launch, replace YOUR_APP_ID to show Safari's App Store banner -->
+<meta name="apple-itunes-app" content="app-id=YOUR_APP_ID">
+<style>
+  :root { --ink:#1e1b4b; --muted:#6b7280; --brand:#4f46e5; --bg:#f5f5fb; --card:#fff; --bad:#dc2626; --ok:#059669; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 40px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 0 0 8px; }
+  h2 { margin-top: 40px; }
+  .lead { color: var(--muted); font-size: 18px; margin: 0 0 24px; }
+  .card { background: var(--card); border-radius: 18px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  .row { display: flex; gap: 8px; align-items: end; margin-bottom: 8px; flex-wrap: wrap; }
+  label { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 130px; }
+  input[type=date] { font: inherit; padding: 10px; border: 1px solid #d1d5db; border-radius: 10px; width: 100%; }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+  .add { background: #eef2ff; color: var(--brand); font-weight: 600; }
+  .rm { background: #fef2f2; color: var(--bad); }
+  .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; }
+  .stat { background: var(--bg); border-radius: 14px; padding: 14px; }
+  .stat b { display: block; font-size: 34px; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .msg { margin-top: 14px; font-weight: 600; }
+  .bad { color: var(--bad); } .ok { color: var(--ok); }
+  .cta { display: flex; gap: 16px; align-items: center; margin-top: 28px; background: var(--ink); color: #fff; border-radius: 18px; padding: 20px; }
+  .cta img { width: 64px; height: 64px; border-radius: 14px; }
+  .cta a { display: inline-block; margin-top: 8px; background: #fff; color: var(--ink); padding: 10px 16px; border-radius: 10px; font-weight: 700; text-decoration: none; }
+  details { background: var(--card); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { font-weight: 600; cursor: pointer; }
+  footer { color: var(--muted); font-size: 13px; padding: 40px 20px; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Schengen 90/180 Calculator</h1>
+  <p class="lead">Add your trips to the Schengen Area. See days used, days left and the longest stay you can plan, instantly. Nothing is uploaded.</p>
+</header>
+
+<main>
+  <section class="card" aria-label="Calculator">
+    <div id="trips"></div>
+    <button class="add" id="add">+ Add trip</button>
+    <div class="row" style="margin-top:16px">
+      <label>Check date (arrival or today)<input type="date" id="ref"></label>
+    </div>
+    <div class="results" aria-live="polite">
+      <div class="stat"><b id="used">0</b><span>days used in the 180 days ending on the check date</span></div>
+      <div class="stat"><b id="left">90</b><span>days left</span></div>
+      <div class="stat"><b id="max">90</b><span>longest stay starting on the check date</span></div>
+    </div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <div class="cta">
+    <img src="icon.png" alt="">
+    <div>
+      <b>Track it automatically on iPhone</b><br>
+      StayCount logs the country you're in, warns you before your last day, and handles 183-day tax residency too.<br>
+      <a href="APP_STORE_URL" id="store">Download on the App Store</a>
+    </div>
+  </div>
+
+  <h2>How the 90/180 rule works</h2>
+  <p>Non-EU visitors may stay in the Schengen Area for up to <b>90 days in any 180-day period</b>. On any given day, look back 180 days (including that day) and count every day you were in a Schengen country. That count must never exceed 90. Days of entry and exit each count as a full day, and time in different member states is added together.</p>
+  <p>Since the EU Entry/Exit System (EES) started recording every border crossing biometrically, overstays are detected automatically. An overstay can lead to fines, an entry ban and problems with future visas.</p>
+
+  <h2>Frequently asked questions</h2>
+  <details><summary>Which countries are in the Schengen Area?</summary>
+    <p>Austria, Belgium, Bulgaria, Croatia, Czechia, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Iceland, Italy, Latvia, Liechtenstein, Lithuania, Luxembourg, Malta, Netherlands, Norway, Poland, Portugal, Romania, Slovakia, Slovenia, Spain, Sweden and Switzerland. Monaco, San Marino and Vatican City have open borders with the area.</p></details>
+  <details><summary>Does the UK, Ireland or Cyprus count?</summary>
+    <p>No. Days in the UK, Ireland or Cyprus do not count toward your Schengen 90 days, which is why many travellers use them to reset.</p></details>
+  <details><summary>When do my days “come back”?</summary>
+    <p>Each day you spent in the area drops out of the window 180 days later. The calculator's “longest stay” already accounts for days that will expire while you're there.</p></details>
+  <details><summary>Does this apply if I have a residence permit or a long-stay visa?</summary>
+    <p>Days spent in the country that issued your residence permit or national visa generally do not count. Some nationalities also have bilateral agreements. Always confirm with the relevant embassy.</p></details>
+</main>
+
+<footer>
+  StayCount is informational only and is not legal advice. ·
+  <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a>
+</footer>
+
+<template id="tripTpl">
+  <div class="row trip">
+    <label>Entry<input type="date" class="entry"></label>
+    <label>Exit<input type="date" class="exit"></label>
+    <button class="rm" aria-label="Remove trip">✕</button>
+  </div>
+</template>
+
+<script src="schengen.js"></script>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const todayISO = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  $("#ref").value = todayISO;
+
+  function addTrip(entry = "", exit = "") {
+    const node = $("#tripTpl").content.firstElementChild.cloneNode(true);
+    node.querySelector(".entry").value = entry;
+    node.querySelector(".exit").value = exit;
+    node.querySelector(".rm").onclick = () => { node.remove(); calc(); };
+    node.querySelectorAll("input").forEach((i) => (i.oninput = calc));
+    $("#trips").append(node);
+  }
+
+  function calc() {
+    const trips = [...document.querySelectorAll(".trip")].map((r) => {
+      const e = r.querySelector(".entry").value, x = r.querySelector(".exit").value;
+      return e && x && x >= e ? { entry: toDay(e), exit: toDay(x) } : null;
+    }).filter(Boolean);
+    localStorage.setItem("trips", JSON.stringify(trips.map((t) => [toISO(t.entry), toISO(t.exit)])));
+    const ref = $("#ref").value ? toDay($("#ref").value) : toDay(todayISO);
+    const s = status(trips, ref);
+    $("#used").textContent = s.used;
+    $("#left").textContent = s.left;
+    $("#max").textContent = s.maxStay >= 730 ? "∞" : s.maxStay;
+    const msg = $("#msg");
+    if (s.violation !== null) { msg.className = "msg bad"; msg.textContent = `⚠ Your trips exceed 90 days on ${toISO(s.violation)}.`; }
+    else if (s.maxStay === 0) { msg.className = "msg bad"; msg.textContent = "You can't enter on the check date without exceeding 90 days."; }
+    else if (s.maxStay < 730) { msg.className = "msg ok"; msg.textContent = `Arriving ${toISO(ref)}, your last allowed day is ${toISO(ref + s.maxStay - 1)}.`; }
+    else { msg.className = "msg ok"; msg.textContent = ""; }
+  }
+
+  $("#add").onclick = () => addTrip();
+  $("#ref").oninput = calc;
+  const saved = JSON.parse(localStorage.getItem("trips") || "[]");
+  saved.length ? saved.forEach(([e, x]) => addTrip(e, x)) : addTrip();
+  calc();
+</script>
+</body>
+</html>
